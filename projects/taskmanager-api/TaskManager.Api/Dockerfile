@@ -7,9 +7,9 @@ WORKDIR /src
 
 COPY . .
 
-RUN dotnet restore TaskManager.Api/TaskManager.Api.csproj
+RUN dotnet restore TaskManager.Api.csproj
 
-RUN dotnet publish TaskManager.Api/TaskManager.Api.csproj -c Release -o /app/publish --no-restore
+RUN dotnet publish TaskManager.Api.csproj -c Release -o /app/publish --no-restore
 
 # Runtime stage
 
