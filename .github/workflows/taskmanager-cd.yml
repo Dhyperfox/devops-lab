@@ -2,6 +2,11 @@ name: TaskManager CD
 
 on:
   workflow_dispatch:
+    inputs:
+      image_tag:
+        description: 'Docker image tag (First 7 character of commit SHA)'
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -32,14 +37,23 @@ jobs:
 
           printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/known_hosts
+    
+      - name: Validate image tag
+        env:
+          IMAGE_TAG: ${{ inputs.image_tag }}
+        run: |
+          if [[ ! "$IMAGE_TAG" =~ ^[a-f0-9]{7}$ ]]; then
+            echo "Invalid image tag: expected 7 hexadecimal characters"
+            exit 1
+          fi
 
       - name: Deploy application
         env:
           DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
           DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
-          IMAGE_TAG: ${{ github.sha }}
+          IMAGE_TAG: ${{ inputs.image_tag }}
         run: |
-          SHORT_SHA="${IMAGE_TAG::7}"
+          SHORT_SHA="$IMAGE_TAG"
 
           ssh -i ~/.ssh/id_ed25519 \
             -o IdentitiesOnly=yes \
